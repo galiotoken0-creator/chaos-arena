@@ -1,0 +1,14 @@
+{
+  "name": "chaos-arena",
+  "version": "1.0.0",
+  "description": "60-Second Chaos Arena - Bean Push & Survival Multiplayer Browser Game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["game", "multiplayer", "websocket", "canvas"],
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

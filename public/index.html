@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHAOS ARENA — 60s Survival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- FULL-SCREEN GAME LOBBY -->
+  <div id="lobbyOverlay" class="lobby-screen">
+    <!-- Top Bar: Profile + Stats -->
+    <header class="lobby-top">
+      <div class="profile-pill" id="profileEditBtn" title="Click to change nickname">
+        <div class="level-badge">
+          <span>Lv.<b id="statLevel">1</b></span>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <span id="displayNickname">SpaceBean</span>
+            <svg class="edit-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <div class="xp-row">
+            <span class="xp-label">XP</span>
+            <div class="xp-bar-bg"><div id="xpBarFill" class="xp-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="currency-pills">
+        <div class="stat-pill" title="Wins">
+          <span data-emoji="🏆">🏆</span>
+          <b id="statWins">0</b>
+        </div>
+        <div class="stat-pill" title="Knockouts">
+          <span data-emoji="⚡">⚡</span>
+          <b id="statKills">0</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Stage -->
+    <main class="lobby-center">
+      <div class="mode-pill">60S SURVIVAL MODE</div>
+      <h1 class="game-logo">CHAOS ARENA</h1>
+
+      <div class="hero-stage">
+        <canvas id="previewCanvas" width="140" height="140"></canvas>
+      </div>
+
+      <div class="battle-cta-wrap">
+        <button id="joinBtn" class="btn-battle">
+          <span>BATTLE</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+        </button>
+
+        <button id="openRoomModalBtn" class="room-tag-btn" type="button">
+          <span>room: <b id="displayRoomCode">global</b></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom 3D Tab Bar -->
+    <nav class="lobby-bottom">
+      <button type="button" class="nav-tab" data-tab="skins">SKINS</button>
+      <button type="button" class="nav-tab active" data-tab="arena">ARENA</button>
+      <button type="button" class="nav-tab" data-tab="ranks">RANKS</button>
+    </nav>
+
+    <!-- SKINS MODAL -->
+    <div id="skinsModal" class="drawer-backdrop hidden">
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <h2>SKINS &amp; HEADGEAR</h2>
+          <button type="button" class="close-btn" data-close="skinsModal">✕</button>
+        </div>
+        <div class="form-group">
+          <label>BEAN COLOR</label>
+          <div id="colorPicker" class="color-picker"></div>
+        </div>
+        <div class="form-group">
+          <label>HEADGEAR</label>
+          <div id="hatPicker" class="hat-picker"></div>
+        </div>
+        <button type="button" class="btn-confirm" data-close="skinsModal">EQUIP &amp; DONE</button>
+      </div>
+    </div>
+
+    <!-- RANKS MODAL -->
+    <div id="ranksModal" class="drawer-backdrop hidden">
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <h2>RANKS &amp; CAREER</h2>
+          <button type="button" class="close-btn" data-close="ranksModal">✕</button>
+        </div>
+        <div class="rank-summary">
+          <div class="rank-badge-big" id="currentRankBadge">SPACE ROOKIE</div>
+          <p id="rankProgressText">0 / 100 XP to next level</p>
+        </div>
+        <div id="rankLadder" class="rank-ladder"></div>
+        <button type="button" class="btn-confirm" data-close="ranksModal">BACK TO ARENA</button>
+      </div>
+    </div>
+
+    <!-- ROOM & NICKNAME MODAL -->
+    <div id="roomModal" class="drawer-backdrop hidden">
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <h2>PLAYER &amp; ROOM</h2>
+          <button type="button" class="close-btn" data-close="roomModal">✕</button>
+        </div>
+        <div class="form-group">
+          <label for="nameInput">NICKNAME</label>
+          <input id="nameInput" type="text" maxlength="16" placeholder="SpaceBean" />
+        </div>
+        <div class="form-group">
+          <label for="roomInput">ROOM CODE (max 12 players • auto-scales)</label>
+          <div class="room-row">
+            <input id="roomInput" type="text" maxlength="20" placeholder="global" />
+            <button id="randomRoomBtn" type="button" class="btn-icon" title="Random Room">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <button id="copyRoomBtn" type="button" class="btn-icon" title="Copy Invite Link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn-confirm" data-close="roomModal">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left-pills">
+        <div class="room-pill">
+          <span>Room: <b id="hudRoom">global</b></span>
+          <button id="hudCopyBtn" type="button" title="Copy Room Link">Invite</button>
+        </div>
+        <button id="soundToggleBtn" type="button" class="sound-pill" title="Toggle Sound">
+          <span id="soundIcon" data-emoji="🔊">🔊</span>
+        </button>
+      </div>
+
+      <div class="timer-box" id="timerBox">
+        <span id="timerText">60</span>
+        <small id="aliveText">6 alive</small>
+      </div>
+
+      <div class="leaderboard" id="leaderboard"></div>
+    </div>
+
+    <div id="chaosBanner" class="chaos-banner hidden"></div>
+    <div class="event-feed" id="eventFeed"></div>
+
+    <!-- Spectator / Emoji Bar -->
+    <div id="spectatorBar" class="spectator-bar hidden">
+      <span id="spectatorMsg"><span data-emoji="👀">👀</span> Spectator Mode — Next round starting soon</span>
+      <div class="emoji-row">
+        <button class="emoji-btn" data-send-emoji="😂"><span data-emoji="😂">😂</span></button>
+        <button class="emoji-btn" data-send-emoji="💀"><span data-emoji="💀">💀</span></button>
+        <button class="emoji-btn" data-send-emoji="🔥"><span data-emoji="🔥">🔥</span></button>
+        <button class="emoji-btn" data-send-emoji="👏"><span data-emoji="👏">👏</span></button>
+        <button class="emoji-btn" data-send-emoji="🚀"><span data-emoji="🚀">🚀</span></button>
+      </div>
+    </div>
+
+    <!-- Dash Cooldown Indicator (Desktop) -->
+    <div id="dashHud" class="dash-hud">
+      <span>CLICK / SPACE • DASH</span>
+      <div class="dash-bar-bg"><div id="dashBarFill" class="dash-bar-fill"></div></div>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div id="mobileControls" class="mobile-controls">
+      <div id="joystickZone" class="joystick-zone">
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+      <button id="mobileDashBtn" class="mobile-dash-btn">PUSH</button>
+    </div>
+  </div>
+
+  <!-- ROUND END BANNER -->
+  <div id="roundEndBanner" class="round-end hidden">
+    <div class="round-end-card">
+      <div class="crown"><span data-emoji="👑">👑</span></div>
+      <h2 id="winnerTitle">Winner!</h2>
+      <p id="winnerSub">Next round starts in 5s...</p>
+      <a id="shareXBtn" class="btn-x" target="_blank" rel="noopener noreferrer">
+        Challenge on 𝕏
+      </a>
+    </div>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>
