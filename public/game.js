@@ -772,12 +772,18 @@ function handleSoundTriggers(next, prev) {
   }
 }
 
+const PROD_WS_URL = 'wss://chaos-arena-ws.onrender.com';
+
 function getWsUrl() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('ws')) return params.get('ws');
   if (window.CHAOS_WS_URL) return window.CHAOS_WS_URL;
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${proto}//${window.location.host}`;
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${window.location.host}`;
+  }
+  return PROD_WS_URL;
 }
 
 function joinGame() {
@@ -788,17 +794,25 @@ function joinGame() {
 
   window.history.replaceState({}, '', `/?room=${encodeURIComponent(roomId)}`);
 
+  const btnText = joinBtn.querySelector('span');
+  if (btnText) btnText.textContent = 'CONNECTING...';
+  joinBtn.disabled = true;
+
   ws = new WebSocket(getWsUrl());
 
   let connected = false;
   ws.onopen = () => {
     connected = true;
+    if (btnText) btnText.textContent = 'BATTLE';
+    joinBtn.disabled = false;
     ws.send(JSON.stringify({ type: 'join', roomId, name, color: selectedColor, hat: selectedHat }));
   };
 
   ws.onerror = () => {
     if (!connected) {
-      alert('Game server is not connected yet! Start the WebSocket server or set ?ws=wss://your-server');
+      if (btnText) btnText.textContent = 'BATTLE';
+      joinBtn.disabled = false;
+      alert('Arena server is waking up! Please try again in a few seconds.');
     }
   };
 
