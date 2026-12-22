@@ -787,6 +787,72 @@ input[type="text"]:focus {
   .event-feed {
     display: none;
   }
+  .hud-top {
+    padding: 10px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .hud-left-pills {
+    gap: 6px;
+  }
+  .room-pill {
+    padding: 5px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .room-pill button {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+  .sound-pill {
+    padding: 5px 8px;
+  }
+  .timer-box {
+    padding: 4px 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  #timerText {
+    font-size: 20px;
+    display: inline;
+    margin-right: 5px;
+  }
+  #aliveText {
+    font-size: 10px;
+  }
+  .leaderboard {
+    position: fixed;
+    top: 52px;
+    right: 10px;
+    min-width: 132px;
+    max-width: 155px;
+    padding: 5px 8px;
+    font-size: 10px;
+    border-radius: 10px;
+  }
+  .lb-row:nth-child(n+4) {
+    display: none;
+  }
+  .lb-name {
+    max-width: 76px;
+  }
+  .spectator-bar {
+    bottom: 118px;
+    width: calc(100vw - 24px);
+    max-width: 340px;
+    padding: 8px 10px;
+  }
+  .joystick-zone {
+    width: 104px;
+    height: 104px;
+  }
+  .mobile-dash-btn {
+    width: 76px;
+    height: 76px;
+    font-size: 16px;
+  }
 }
 
 /* Round End */

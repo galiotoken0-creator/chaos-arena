@@ -931,9 +931,13 @@ setInterval(() => {
   if (dx === 0 && dy === 0 && mousePos.active && gameState) {
     const me = gameState.players.find((p) => p.id === myId);
     if (me && me.alive) {
-      const scale = Math.min(canvas.width, canvas.height) / 960;
+      const isPortrait = canvas.height > canvas.width;
+      const scale = isPortrait
+        ? Math.min(canvas.width / 870, canvas.height / 1020)
+        : Math.min(canvas.width, canvas.height) / 960;
+      const centerY = isPortrait ? canvas.height * 0.51 : canvas.height / 2;
       const myScreenX = canvas.width / 2 + me.x * scale;
-      const myScreenY = canvas.height / 2 + me.y * scale;
+      const myScreenY = centerY + me.y * scale;
       const mdx = mousePos.x - myScreenX;
       const mdy = mousePos.y - myScreenY;
       const dist = Math.hypot(mdx, mdy);
@@ -1033,8 +1037,11 @@ function render(now) {
   }
 
   const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
-  const scale = Math.min(canvas.width, canvas.height) / 960;
+  const isPortrait = canvas.height > canvas.width;
+  const cy = isPortrait ? canvas.height * 0.51 : canvas.height / 2;
+  const scale = isPortrait
+    ? Math.min(canvas.width / 870, canvas.height / 1020)
+    : Math.min(canvas.width, canvas.height) / 960;
 
   if (!gameState) {
     // Live animated background arena even while in lobby!
