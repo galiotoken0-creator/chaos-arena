@@ -384,6 +384,9 @@ let prevState = null;
 let particles = [];
 let floatingEmojis = [];
 let stars = [];
+let viewW = window.innerWidth;
+let viewH = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 3);
 let mousePos = { x: 0, y: 0, active: false };
 let joyInput = { dx: 0, dy: 0 };
 let pendingDash = false;
@@ -572,11 +575,14 @@ soundToggleBtn.addEventListener('click', () => {
 });
 
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  viewW = window.innerWidth;
+  viewH = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
   stars = Array.from({ length: 130 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
+    x: Math.random() * viewW,
+    y: Math.random() * viewH,
     r: 0.6 + Math.random() * 1.8,
     alpha: 0.25 + Math.random() * 0.75,
     speed: 0.3 + Math.random() * 0.8,
@@ -832,8 +838,8 @@ function joinGame() {
       floatingEmojis.push({
         emoji: msg.emoji,
         name: msg.name,
-        x: canvas.width * (0.2 + Math.random() * 0.6),
-        y: canvas.height - 90,
+        x: viewW * (0.2 + Math.random() * 0.6),
+        y: viewH - 130,
         vy: -90 - Math.random() * 50,
         life: 2.2,
       });
@@ -931,12 +937,12 @@ setInterval(() => {
   if (dx === 0 && dy === 0 && mousePos.active && gameState) {
     const me = gameState.players.find((p) => p.id === myId);
     if (me && me.alive) {
-      const isPortrait = canvas.height > canvas.width;
+      const isPortrait = viewH > viewW;
       const scale = isPortrait
-        ? Math.min(canvas.width / 870, canvas.height / 1020)
-        : Math.min(canvas.width, canvas.height) / 960;
-      const centerY = isPortrait ? canvas.height * 0.51 : canvas.height / 2;
-      const myScreenX = canvas.width / 2 + me.x * scale;
+        ? Math.min(viewW / 852, viewH / 980)
+        : Math.min(viewW, viewH) / 960;
+      const centerY = isPortrait ? viewH * 0.5 : viewH / 2;
+      const myScreenX = viewW / 2 + me.x * scale;
       const myScreenY = centerY + me.y * scale;
       const mdx = mousePos.x - myScreenX;
       const mdy = mousePos.y - myScreenY;
@@ -1025,8 +1031,9 @@ function render(now) {
   lastTs = now;
   animTime += dt;
 
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#060811';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, viewW, viewH);
 
   for (const s of stars) {
     const twinkle = 0.6 + 0.4 * Math.sin(animTime * 2 * s.speed + s.x);
@@ -1036,12 +1043,12 @@ function render(now) {
     ctx.fill();
   }
 
-  const cx = canvas.width / 2;
-  const isPortrait = canvas.height > canvas.width;
-  const cy = isPortrait ? canvas.height * 0.51 : canvas.height / 2;
+  const cx = viewW / 2;
+  const isPortrait = viewH > viewW;
+  const cy = isPortrait ? viewH * 0.5 : viewH / 2;
   const scale = isPortrait
-    ? Math.min(canvas.width / 870, canvas.height / 1020)
-    : Math.min(canvas.width, canvas.height) / 960;
+    ? Math.min(viewW / 852, viewH / 980)
+    : Math.min(viewW, viewH) / 960;
 
   if (!gameState) {
     // Live animated background arena even while in lobby!
